@@ -1,5 +1,11 @@
+import jwt
 from argon2 import PasswordHasher 
 from argon2.exceptions import VerifyMismatchError
+from datetime import datetime, timedelta, timezone 
+from fastapi import HTTPException 
+
+SECRET_KEY = "temporary-secret-key"
+ALGORITHM = "HS256"
 
 password_hasher = PasswordHasher() 
 
@@ -11,3 +17,20 @@ def verify_password(password: str, hashed_password: str) -> bool:
         return password_hasher.verify(hashed_password, password)
     except VerifyMismatchError:
         return False
+
+def create_access_token(user_id: int, role: str):
+    payload = {
+        "user_id": user_id,
+        "role":role,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=30)
+    }
+
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+def decode_access_token(token: str):
+    try:
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokennError:
+        raise HTTPException(status_code=401, detail="Invalid token")
