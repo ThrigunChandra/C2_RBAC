@@ -26,7 +26,7 @@ def register(data: UserRegister):
         username=data.username, 
         email=data.email,
         password_hash=hash_password(data.password),
-        role="User"
+        role="user"
     )
 
     db.add(user)

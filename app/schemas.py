@@ -8,3 +8,15 @@ class UserRegister(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr 
     password: str
+
+class RoleUpdate(BaseModel):
+    role:str
+
+class UserResponse(BaseModel):
+    id: int 
+    username: str 
+    email: str
+    role: str 
+
+    class Config:
+        from_attributes = True
